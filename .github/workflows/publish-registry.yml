@@ -1,6 +1,7 @@
 # Publishes server.json to the official MCP Registry (registry.modelcontextprotocol.io) whenever it changes,
 # with no token stored anywhere: the registry trusts this workflow through GitHub's OIDC, which is what lets it
-# publish under io.github.Geniffy/*. Each publish needs a new "version" in server.json.
+# publish under io.github.Geniffy/*. Each publish needs a new "version" in server.json. The publisher is pinned, and its
+# signature is checked before it runs.
 name: Publish to the MCP Registry
 
 on:
@@ -16,10 +17,26 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.41
     steps:
       - uses: actions/checkout@v7
-      - name: Install mcp-publisher
-        run: curl -fsSL https://github.com/modelcontextprotocol/registry/releases/download/v1.8.1/mcp-publisher_linux_amd64.tar.gz | tar xz mcp-publisher
+      - name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
       - name: Sign in with GitHub
         run: ./mcp-publisher login github-oidc
       - name: Publish

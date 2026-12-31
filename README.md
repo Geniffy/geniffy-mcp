@@ -32,6 +32,7 @@ as `io.github.Geniffy/geniffy-mcp`.
 | **Cursor** | One click from the [docs](https://docs.geniffy.com/mcp/cursor), or the config below. Cursor asks you to sign in the first time it uses Geniffy. |
 | **VS Code** | The **Install in VS Code** badge above, or the config below. VS Code opens the sign-in when it starts the server. [Guide](https://docs.geniffy.com/mcp/vscode) |
 | **Codex** | `codex mcp add geniffy --url https://api.geniffy.com/mcp`, then `codex mcp login geniffy`. [Guide](https://docs.geniffy.com/mcp/codex) |
+| **OpenCode** | The [Geniffy plugin](https://github.com/Geniffy/geniffy-opencode) recalls and saves by itself: add `"plugin": ["opencode-geniffy"]` to `opencode.json` (on OpenCode 2 the list is called `plugins`), run `opencode mcp auth geniffy`, then type `geniffy login` in a chat. Or the server alone: see the [guide](https://docs.geniffy.com/mcp/opencode). |
 | **Anything else** | Add the URL as a remote HTTP server. Apps that support OAuth open the sign-in by themselves. [Guide](https://docs.geniffy.com/mcp/other-clients) |
 
 Cursor, in `~/.cursor/mcp.json`:
@@ -56,6 +57,9 @@ VS Code, in `.vscode/mcp.json`:
 
 ## Tools
 
+Fifteen tools: nine read your memory, five change it, and one sends your feedback to Geniffy. `sessions` and `findings`
+come with Pro and Team; the others are on every plan.
+
 | Tool | What it does | Changes your memory |
 | --- | --- | --- |
 | `briefing` | Where a project stands, what is due, the rules that apply and what happened, to start a session with | No |
@@ -64,9 +68,15 @@ VS Code, in `.vscode/mcp.json`:
 | `ask` | Answers from your memory only, or says that nothing supports an answer | No |
 | `profile` | What is lastingly true about you, and what is going on now | No |
 | `list_memories` | Your memories, newest first, by kind | No |
+| `skills` | The fixes a project proved in earlier sessions, and what was tried and did not work. Given an error, only the ones that fit it | No |
+| `sessions` | Earlier coding sessions: what each was about, how it ended, the files it changed and what it taught | No |
+| `findings` | What Geniffy noticed across your sessions, waiting for your review: repeated work, repeated corrections, risky actions and waste | No |
 | `remember` | Saves something you ask it to remember, or a session as it goes, tool calls included | Yes |
 | `correct` | Marks a memory wrong and saves what is right in its place | Yes |
 | `forget` | Forgets one memory, or one source, for good | Yes |
+| `check_skill` | Says whether the files and names a skill uses are still in the project, so a fix for code that has changed is not handed out | Yes |
+| `skill_outcome` | Says whether a skill that was handed out helped | Yes |
+| `feedback` | Sends your words to the Geniffy team, when you ask it to: an idea, a problem or praise | No |
 
 Every tool has an input schema, an output schema and annotations that say whether it changes your memory.
 `search` and `fetch` return the shape ChatGPT's connectors read. Apps are told to read the briefing at the start
